@@ -42,7 +42,20 @@ def build(m,t,sha):
     f.write_text(new)
     d=Path('dist'); d.mkdir()
     (d/(m+'.patch')).write_text(''.join(difflib.unified_diff(boxer.splitlines(True),new.splitlines(True),'a/'+str(HAL),'b/'+str(HAL))))
-    subprocess.run(['cmake','-S','edgetx','-B','build','-DPCB=X7','-DPCBREV='+m.upper()],check=True)
+    if m in ('mt12','t12max'):
+        board=HAL.with_name('board.h')
+        old=(src/board).read_text()
+        block="""#if defined(RADIO_MT12)
+#define LCD_BRIGHTNESS_DEFAULT          50
+#elif defined(RADIO_T12MAX)
+#define LCD_BRIGHTNESS_DEFAULT          30
+#endif"""
+        if old.count(block)!=1: raise ValueError('Review LCD brightness settings')
+        fixed=old.replace(block,'#if !defined(OLED_SCREEN)\n'+block+'\n#endif')
+        (src/board).write_text(fixed)
+        with (d/(m+'.patch')).open('a') as fp:
+            fp.writelines(difflib.unified_diff(old.splitlines(True),fixed.splitlines(True),'a/'+str(board),'b/'+str(board)))
+    subprocess.run(['cmake','-S' ,'edgetx','-B','build','-DPCB=X7','-DPCBREV='+m.upper()],check=True)
     subprocess.run(['cmake','--build','build','--target','firmware','--parallel','4'],check=True)
     b=Path('build/arm-none-eabi/firmware.bin').read_bytes()
     print(profile(b,m,t,sha))
