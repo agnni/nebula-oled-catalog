@@ -1,0 +1,14 @@
+{
+  "version": "pre-2.12.6",
+  "sha": "e82c8ad2520b8e7b311e5341a7b115b8ecf5efb7b90e9becf5e1d8edd8beaf65",
+  "size": 538032,
+  "offsets": [
+    523421,
+    524561
+  ],
+  "tag": "v2.12.6",
+  "commit": "d218bfefc2f8ab84aba8577e58529126fe724fa5",
+  "builder": "aac5cf547501ee303e1444f8c59ffd34807166f6",
+  "model": "boxer",
+  "status": "experimental"
+}

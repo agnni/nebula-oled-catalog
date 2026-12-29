@@ -1,0 +1,27 @@
+diff --git a/radio/src/targets/taranis/hal.h b/radio/src/targets/taranis/hal.h
+index 363e07b56e..7848bf9f81 100644
+--- a/radio/src/targets/taranis/hal.h
++++ b/radio/src/targets/taranis/hal.h
+@@ -2646,6 +2646,12 @@
+ #if defined(RADIO_TX12) || defined(RADIO_TX12MK2) || defined(RADIO_BOXER) || defined(RADIO_ZORRO) || defined(RADIO_POCKET) || defined(RADIO_FAMILY_JUMPER_T12) || defined(RADIO_T8) || defined(RADIO_COMMANDO8) || defined(RADIO_TPRO) || defined(RADIO_TPROV2) || defined(RADIO_TPROS) || defined(RADIO_FAMILY_T20) || defined(RADIO_MT12) || defined(RADIO_T12MAX)|| defined(RADIO_BUMBLEBEE)
+   #define LCD_VERTICAL_INVERT
+ #endif
++// NEBULA_BOXER SSD1309
++#if defined(RADIO_BOXER)
++  #define OLED_SCREEN
++  #define SSD1309_LCD
++#endif
++
+ #if defined(RADIO_LR3PRO) || defined(RADIO_TPROV2) || defined(RADIO_TPROS) || defined(RADIO_FAMILY_T20) || defined(RADIO_T14) || defined(RADIO_BUMBLEBEE) || defined(RADIO_GX12) || defined(RADIO_V14)
+   #define LCD_HORIZONTAL_INVERT
+   #define OLED_SCREEN
+@@ -2996,3 +3002,9 @@
+ #define KEYS_LOCK_KEY1                  KEY_MENU
+ #define KEYS_LOCK_KEY2                  KEY_EXIT
+ #endif
++
++#if defined(RADIO_BOXER)
++  #if !defined(OLED_SCREEN) || !defined(SSD1309_LCD) || !defined(LCD_VERTICAL_INVERT) || defined(LCD_HORIZONTAL_INVERT) || defined(OLED_VCC_CS)
++    #error "Revisar orientacion y controlador Boxer OLED"
++  #endif
++#endif
