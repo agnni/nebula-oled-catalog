@@ -1,0 +1,74 @@
+name: Radios OLED
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '45 0,6,12,18 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: boxer-catalog
+  cancel-in-progress: false
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.plan.outputs.tag }}
+      models: ${{ steps.plan.outputs.models }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: plan
+        run: python3 fleet.py detect
+  build:
+    needs: detect
+    if: needs.detect.outputs.tag != ''
+    strategy:
+      fail-fast: false
+      matrix:
+        radio: ${{ fromJSON(needs.detect.outputs.models) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    container:
+      image: ghcr.io/edgetx/edgetx-dev:latest
+      options: --user 0
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: EdgeTX/edgetx
+          ref: refs/tags/${{ needs.detect.outputs.tag }}
+          path: edgetx
+          submodules: recursive
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          git config --global --add safe.directory "$PWD/edgetx"
+          python3 fleet.py build "${{ matrix.radio }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: oled-${{ matrix.radio }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+  publish:
+    needs: [detect, build]
+    if: "!cancelled() && needs.detect.outputs.tag != ''"
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: oled-*
+          path: incoming
+      - run: |
+          python3 fleet.py publish
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git diff --cached --quiet && exit 0
+          git commit -m "Bases OLED ${{ needs.detect.outputs.tag }} por placa"
+          git push origin HEAD:main
