@@ -1,0 +1,16 @@
+[
+  {
+    "model": "mt12",
+    "tag": "v2.12.6",
+    "version": "pre-2.12.6",
+    "sha": "3ea0e8664d92768dd342919e243fd71fbaa83021442df55579a5bd0407b6203c",
+    "size": 528184,
+    "offsets": [
+      513801,
+      514941
+    ],
+    "commit": "d218bfefc2f8ab84aba8577e58529126fe724fa5",
+    "builder": "c3a2252380e0271c941997b2c76a636a8f2a27f3",
+    "status": "built"
+  }
+]

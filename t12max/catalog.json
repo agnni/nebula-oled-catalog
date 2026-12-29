@@ -1,0 +1,16 @@
+[
+  {
+    "model": "t12max",
+    "tag": "v2.12.6",
+    "version": "pre-2.12.6",
+    "sha": "a25682dcce758b6420eb240f885e217e82a4c6dbea2369d877ff9b556fc34a27",
+    "size": 519952,
+    "offsets": [
+      505713,
+      506853
+    ],
+    "commit": "d218bfefc2f8ab84aba8577e58529126fe724fa5",
+    "builder": "c3a2252380e0271c941997b2c76a636a8f2a27f3",
+    "status": "built"
+  }
+]
