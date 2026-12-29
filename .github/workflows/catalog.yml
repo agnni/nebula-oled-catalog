@@ -1,0 +1,92 @@
+name: Boxer OLED | Catálogo automático
+on:
+  schedule:
+    - cron: '23 0,6,12,18 * * *'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag estable pendiente (vacío para detectar)
+        required: false
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: boxer-catalog
+  cancel-in-progress: false
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUEST: ${{ inputs.tag }}
+        run: |
+          gh api 'repos/EdgeTX/edgetx/releases?per_page=100' > releases.json
+          python3 catalog.py detect < releases.json
+  build:
+    needs: detect
+    if: needs.detect.outputs.tag != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    container:
+      image: ghcr.io/edgetx/edgetx-dev:latest
+      options: --user 0
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: EdgeTX/edgetx
+          ref: refs/tags/${{ needs.detect.outputs.tag }}
+          path: edgetx
+          submodules: recursive
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Parche, fuentes y firmware
+        env:
+          TAG: ${{ needs.detect.outputs.tag }}
+        run: |
+          git config --global --add safe.directory "$PWD/edgetx"
+          python3 builder.py edgetx "$TAG"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package
+          path: dist/
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+  publish:
+    runs-on: ubuntu-latest
+    needs: [detect, build]
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v4
+        with:
+          name: package
+          path: dist
+      - name: Publicar solo tras verificar
+        env:
+          TAG: ${{ needs.detect.outputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          python3 catalog.py publish "$TAG"
+          if ! gh release view "oled-$TAG" >/dev/null 2>&1; then
+            gh release create "oled-$TAG" --target "$GITHUB_SHA" --prerelease --title "Boxer OLED $TAG · Experimental" --notes "Fuentes de EdgeTX modificadas, GPL v2. Sin prueba física. Consulte README.md." dist/sources.tar.gz dist/boxer.patch dist/profile.json
+          else
+            gh release upload "oled-$TAG" dist/sources.tar.gz dist/boxer.patch dist/profile.json --clobber
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add catalog.json "boxer/$TAG"
+          git commit -m "Boxer OLED $TAG · experimental"
+          git push origin HEAD:main
