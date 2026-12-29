@@ -1,0 +1,14 @@
+{
+  "model": "pocket",
+  "tag": "v2.12.6",
+  "version": "pre-2.12.6",
+  "sha": "8160b72c4d790e855e70b74e7ebb4ca310278a81bfc08287f859513c7b66bbab",
+  "size": 522296,
+  "offsets": [
+    507977,
+    509117
+  ],
+  "commit": "d218bfefc2f8ab84aba8577e58529126fe724fa5",
+  "builder": "76aabb46ad4e5ab3e7307b3500654ebbf6dcf8b0",
+  "status": "built"
+}

@@ -1,0 +1,21 @@
+--- a/radio/src/targets/taranis/hal.h
++++ b/radio/src/targets/taranis/hal.h
+@@ -2646,8 +2646,8 @@
+ #if defined(RADIO_TX12) || defined(RADIO_TX12MK2) || defined(RADIO_BOXER) || defined(RADIO_ZORRO) || defined(RADIO_POCKET) || defined(RADIO_FAMILY_JUMPER_T12) || defined(RADIO_T8) || defined(RADIO_COMMANDO8) || defined(RADIO_TPRO) || defined(RADIO_TPROV2) || defined(RADIO_TPROS) || defined(RADIO_FAMILY_T20) || defined(RADIO_MT12) || defined(RADIO_T12MAX)|| defined(RADIO_BUMBLEBEE)
+   #define LCD_VERTICAL_INVERT
+ #endif
+-// NEBULA_BOXER SSD1309
+-#if defined(RADIO_BOXER)
++// NEBULA_ZORRO SSD1309
++#if defined(RADIO_ZORRO)
+   #define OLED_SCREEN
+   #define SSD1309_LCD
+ #endif
+@@ -3008,3 +3008,7 @@
+     #error "Revisar orientacion y controlador Boxer OLED"
+   #endif
+ #endif
++
++#if !defined(RADIO_ZORRO) || !defined(OLED_SCREEN) || !defined(SSD1309_LCD) || !defined(LCD_VERTICAL_INVERT) || defined(LCD_HORIZONTAL_INVERT) || defined(OLED_VCC_CS)
++#error "Check OLED target and orientation"
++#endif

@@ -1,0 +1,14 @@
+{
+  "model": "tx12mk2",
+  "tag": "v2.12.6",
+  "version": "pre-2.12.6",
+  "sha": "8b93cb67189eb638bfb9fa33bbc8005c993f6b41790e662fd15226b0f60507ca",
+  "size": 522440,
+  "offsets": [
+    508069,
+    509209
+  ],
+  "commit": "d218bfefc2f8ab84aba8577e58529126fe724fa5",
+  "builder": "76aabb46ad4e5ab3e7307b3500654ebbf6dcf8b0",
+  "status": "built"
+}

@@ -1,0 +1,14 @@
+{
+  "model": "zorro",
+  "tag": "v2.12.6",
+  "version": "pre-2.12.6",
+  "sha": "f7dd6d9ab2a4e2c6fe9caf556188af1bcdb97d94bfa72a97971ed803a07515fd",
+  "size": 522552,
+  "offsets": [
+    508125,
+    509265
+  ],
+  "commit": "d218bfefc2f8ab84aba8577e58529126fe724fa5",
+  "builder": "76aabb46ad4e5ab3e7307b3500654ebbf6dcf8b0",
+  "status": "built"
+}
